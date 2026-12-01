@@ -213,7 +213,13 @@ export const CavaBars = GObject.registerClass({
             settings.connect('changed::cava-smoothness', () => this._source.restart()),
             settings.connect('changed::cava-source', () => this._source.restart()),
         ];
-        this.connect('notify::mapped', () => this._sync());
+        this.connect('notify::mapped', () => {
+            this._sync();
+            if (this.mapped) {
+                this._paint();
+                this._rest();
+            }
+        });
         this.connect('destroy', () => {
             this._ids.forEach(id => settings.disconnect(id));
             this._source.stop();
@@ -316,6 +322,8 @@ export const CavaBars = GObject.registerClass({
 
     /** Each bar its colour on the way from the first colour to the last. */
     _paint() {
+        if (!this.mapped)
+            return;
         const colors = gradient(this._colors[0], this._colors[1], this._bars.length);
         this._bars.forEach((bar, i) => (bar.style = `background-color: ${colors[i]};`));
     }
@@ -333,6 +341,8 @@ export const CavaBars = GObject.registerClass({
 
     /** All bars at their lowest. */
     _rest() {
+        if (!this.mapped)
+            return;
         const minimum = this._minimum();
         this._bars.forEach(bar => (bar.scale_y = minimum));
     }
